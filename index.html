@@ -1,0 +1,95 @@
+import React, { useState } from "react";
+
+// ===== Demo Data =====
+// Ամբողջական ցուցակը կարելի է ընդլայնել մինչև 50+ Kids + 50+ Teens
+const data = {
+  kids: [
+    { title: "Harry Potter and the Sorcerer’s Stone", type: "book", year: 1997, filmYear: 2001, linkBook: "https://www.gutenberg.org/", linkFilm: "https://www.imdb.com/", image: "https://i.imgur.com/pkG5v0M.jpg", similarities: "Young hero's journey", differences: "Film omits minor subplots" },
+    { title: "The Lion, the Witch and the Wardrobe", type: "book", year: 1950, filmYear: 2005, linkBook: "https://www.gutenberg.org/", linkFilm: "https://www.imdb.com/", image: "https://i.imgur.com/ax9XfVb.jpg", similarities: "Children enter magical world", differences: "Film adds visual effects" },
+    { title: "Frozen", type: "film", year: 2013, linkFilm: "https://www.imdb.com/title/tt2294629/", image: "https://i.imgur.com/frozen.jpg", similarities: "Based on fairy tale", differences: "Original story, no book" },
+    { title: "Moana", type: "film", year: 2016, linkFilm: "https://www.imdb.com/title/tt3521164/", image: "https://i.imgur.com/moana.jpg", similarities: "Adventure and self-discovery", differences: "Original screenplay" },
+  ],
+  teens: [
+    { title: "The Hunger Games", type: "book", year: 2008, filmYear: 2012, linkBook: "https://www.goodreads.com/", linkFilm: "https://www.imdb.com/", image: "https://i.imgur.com/pMoMwvW.jpg", similarities: "Dystopian society & rebellion", differences: "Film changes some interactions" },
+    { title: "Divergent", type: "book", year: 2011, filmYear: 2014, linkBook: "https://www.goodreads.com/", linkFilm: "https://www.imdb.com/", image: "https://i.imgur.com/SvP7bTw.jpg", similarities: "Societal divisions", differences: "Film cuts subplots" },
+    { title: "The Maze Runner", type: "book", year: 2009, filmYear: 2014, linkBook: "https://www.goodreads.com/", linkFilm: "https://www.imdb.com/", image: "https://i.imgur.com/mazerunner.jpg", similarities: "Survival in maze", differences: "Film adds minor characters" },
+    { title: "Twilight", type: "book", year: 2005, filmYear: 2008, linkBook: "https://www.goodreads.com/", linkFilm: "https://www.imdb.com/", image: "https://i.imgur.com/twilight.jpg", similarities: "Human-vampire romance", differences: "Film simplifies monologues" },
+  ]
+};
+
+const App = () => {
+  const [category, setCategory] = useState(null);
+  const [selectedItem, setSelectedItem] = useState(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [filter, setFilter] = useState("all");
+
+  const currentData = category ? data[category] : [];
+
+  const filteredData = currentData
+    .filter(item => filter === "all" || item.type === filter)
+    .filter(item => item.title.toLowerCase().includes(searchTerm.toLowerCase()));
+
+  const styles = {
+    page: { minHeight: "100vh", background: "linear-gradient(to bottom right, #1e1e2f, #34344a)", color: "white", fontFamily: "'Poppins', sans-serif", textAlign: "center", padding: "40px 20px" },
+    header: { fontSize: "2.5rem", marginBottom: 10, color: "#f8f8ff", textShadow: "0 0 10px #8a2be2" },
+    subtitle: { color: "#ccc", fontSize: "1.1rem", marginBottom: 30 },
+    button: { background: "linear-gradient(90deg, #6a5acd, #9370db)", border: "none", borderRadius: 20, padding: "10px 20px", margin: "10px", fontSize: 18, color: "white", cursor: "pointer", boxShadow: "0 0 10px rgba(0,0,0,0.3)", transition: "transform 0.2s ease" },
+    card: { background: "#2a2a40", borderRadius: 15, width: 220, padding: 15, margin: 10, boxShadow: "0 4px 15px rgba(0,0,0,0.4)", cursor: "pointer", transition: "transform 0.2s" },
+    img: { width: "100%", borderRadius: 10, marginBottom: 10 },
+    search: { padding: "8px 12px", borderRadius: 10, border: "none", marginBottom: 20, width: "250px" },
+  };
+
+  return (
+    <div style={styles.page}>
+      <h1 style={styles.header}>✨ The Inklight Project ✨</h1>
+      <p style={styles.subtitle}>Discover books and films, explore their magic and connections.</p>
+      {!category && (
+        <div>
+          <button style={styles.button} onClick={() => setCategory("kids")}>📚 For Kids</button>
+          <button style={styles.button} onClick={() => setCategory("teens")}>🎬 14+ Teens & Adults</button>
+        </div>
+      )}
+
+      {category && !selectedItem && (
+        <div>
+          <button onClick={() => setCategory(null)} style={{ ...styles.button, background: "#444" }}>⬅ Back</button>
+          <h2>{category === "kids" ? "Books & Films for Kids" : "Books & Films for Teens & Adults"}</h2>
+
+          <div style={{ marginBottom: 20 }}>
+            <input style={styles.search} type="text" placeholder="Search by title..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+            <div style={{ marginTop: 10 }}>
+              <button style={styles.button} onClick={() => setFilter("all")}>All</button>
+              <button style={styles.button} onClick={() => setFilter("book")}>Books</button>
+              <button style={styles.button} onClick={() => setFilter("film")}>Films</button>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center" }}>
+            {filteredData.map((item, i) => (
+              <div key={i} style={styles.card} onClick={() => setSelectedItem(item)}>
+                {item.image && <img src={item.image} alt={item.title} style={styles.img} />}
+                <h3>{item.title}</h3>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {selectedItem && (
+        <div>
+          <button onClick={() => setSelectedItem(null)} style={{ ...styles.button, background: "#444" }}>⬅ Back to List</button>
+          <h2>{selectedItem.title}</h2>
+          {selectedItem.image && <img src={selectedItem.image} alt={selectedItem.title} style={{ width: 250, borderRadius: 10, margin: 20 }} />}
+          {selectedItem.type === "book" && <p>📖 Book Year: {selectedItem.year}</p>}
+          {selectedItem.filmYear && <p>🎞 Film Year: {selectedItem.filmYear}</p>}
+          {selectedItem.linkBook && <p>🔗 <a href={selectedItem.linkBook} target="_blank" rel="noreferrer" style={{ color: "#9370db" }}>Read the Book</a></p>}
+          {selectedItem.linkFilm && <p>🎬 <a href={selectedItem.linkFilm} target="_blank" rel="noreferrer" style={{ color: "#9370db" }}>Watch the Film</a></p>}
+          {selectedItem.similarities && <p>🔹 Similarities: {selectedItem.similarities}</p>}
+          {selectedItem.differences && <p>🔹 Differences: {selectedItem.differences}</p>}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;
